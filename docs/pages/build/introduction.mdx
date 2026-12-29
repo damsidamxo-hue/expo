@@ -1,3 +1,274 @@
+import React, { useState } from "react";
+import {
+  SafeAreaView, View, Text, StyleSheet, ScrollView, TouchableOpacity,
+  TextInput, StatusBar
+} from "react-native";
+
+const ORANGE = "#F58220";
+const BLACK = "#151515";
+const MUTED = "#777777";
+
+const products = [
+  { name: "T-shirt STIZI", price: "5 000 FCFA", tag: "Mode" },
+  { name: "Sac artisanal", price: "8 500 FCFA", tag: "Artisanat" },
+  { name: "Écouteurs", price: "6 000 FCFA", tag: "Électronique" },
+];
+
+const videos = [
+  { title: "Découvre les talents du Burkina", creator: "STIZI Découverte", views: "1,2 k vues" },
+  { title: "Les nouveautés de la boutique", creator: "STIZI Shop", views: "850 vues" },
+  { title: "La création africaine à l’honneur", creator: "STIZI Culture", views: "2,4 k vues" },
+];
+
+export default function App() {
+  const [tab, setTab] = useState("Accueil");
+  const [role, setRole] = useState("Client");
+  const [query, setQuery] = useState("");
+  const [notice, setNotice] = useState("");
+
+  const showNotice = (message) => {
+    setNotice(message);
+    setTimeout(() => setNotice(""), 2600);
+  };
+
+  const Header = () => (
+    <View style={styles.header}>
+      <View>
+        <Text style={styles.brand}>STIZI <Text style={styles.brandWhite}>CHOP</Text></Text>
+        <Text style={styles.tagline}>Vidéos • Commerce • Afrique</Text>
+      </View>
+      <View style={styles.avatar}><Text style={styles.avatarText}>S</Text></View>
+    </View>
+  );
+
+  const SectionTitle = ({ children, action }) => (
+    <View style={styles.sectionHead}>
+      <Text style={styles.sectionTitle}>{children}</Text>
+      {action ? <Text style={styles.action}>{action}</Text> : null}
+    </View>
+  );
+
+  const Home = () => (
+    <>
+      <View style={styles.hero}>
+        <Text style={styles.heroEyebrow}>BIENVENUE SUR</Text>
+        <Text style={styles.heroTitle}>STIZI CHOP</Text>
+        <Text style={styles.heroText}>Découvre des vidéos, des produits et des talents africains.</Text>
+        <TouchableOpacity style={styles.primaryButton} onPress={() => setTab("Vidéos")}>
+          <Text style={styles.primaryButtonText}>Découvrir les vidéos</Text>
+        </TouchableOpacity>
+      </View>
+      <SectionTitle action="Voir tout">Vidéos à découvrir</SectionTitle>
+      {videos.slice(0, 2).map((v, i) => (
+        <TouchableOpacity key={v.title} style={styles.videoCard} onPress={() => showNotice("Lecteur vidéo à connecter dans la prochaine version.")}>
+          <View style={styles.videoThumb}><Text style={styles.play}>▶</Text><Text style={styles.videoNumber}>0{i + 1}</Text></View>
+          <View style={styles.cardInfo}>
+            <Text style={styles.cardTitle}>{v.title}</Text>
+            <Text style={styles.muted}>{v.creator} · {v.views}</Text>
+          </View>
+        </TouchableOpacity>
+      ))}
+      <SectionTitle action="Voir la boutique">Boutique</SectionTitle>
+      {products.slice(0, 2).map((p) => (
+        <View key={p.name} style={styles.productRow}>
+          <View style={styles.productIcon}><Text style={styles.productEmoji}>🛍️</Text></View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.cardTitle}>{p.name}</Text>
+            <Text style={styles.muted}>{p.tag}</Text>
+          </View>
+          <Text style={styles.price}>{p.price}</Text>
+        </View>
+      ))}
+    </>
+  );
+
+  const Videos = () => (
+    <>
+      <Text style={styles.pageTitle}>Vidéos</Text>
+      <Text style={styles.pageSub}>Les contenus et talents de la communauté.</Text>
+      {videos.map((v, i) => (
+        <TouchableOpacity key={v.title} style={styles.videoLarge} onPress={() => showNotice("La lecture vidéo sera activée après connexion au serveur.")}>
+          <View style={styles.videoThumbLarge}><Text style={styles.playLarge}>▶</Text><Text style={styles.videoNumber}>STIZI • 0{i + 1}</Text></View>
+          <Text style={styles.cardTitle}>{v.title}</Text>
+          <Text style={styles.muted}>{v.creator} · {v.views}</Text>
+        </TouchableOpacity>
+      ))}
+    </>
+  );
+
+  const Shop = () => {
+    const filtered = products.filter(p => p.name.toLowerCase().includes(query.toLowerCase()) || p.tag.toLowerCase().includes(query.toLowerCase()));
+    return (
+      <>
+        <Text style={styles.pageTitle}>Boutique</Text>
+        <Text style={styles.pageSub}>Des articles proposés par les vendeurs.</Text>
+        <TextInput value={query} onChangeText={setQuery} placeholder="Rechercher un produit..." placeholderTextColor="#999" style={styles.search} />
+        {filtered.map(p => (
+          <View key={p.name} style={styles.shopCard}>
+            <View style={styles.shopImage}><Text style={{fontSize: 34}}>🛍️</Text></View>
+            <View style={{flex: 1}}>
+              <Text style={styles.cardTitle}>{p.name}</Text>
+              <Text style={styles.muted}>{p.tag}</Text>
+              <Text style={styles.price}>{p.price}</Text>
+              <TouchableOpacity style={styles.smallButton} onPress={() => showNotice("Commande de démonstration : aucun paiement réel effectué.")}>
+                <Text style={styles.smallButtonText}>Voir le produit</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        ))}
+        {filtered.length === 0 ? <Text style={styles.muted}>Aucun produit trouvé.</Text> : null}
+      </>
+    );
+  };
+
+  const Wallet = () => (
+    <>
+      <Text style={styles.pageTitle}>STIZI WALLET</Text>
+      <Text style={styles.pageSub}>Aperçu du portefeuille numérique.</Text>
+      <View style={styles.walletCard}>
+        <Text style={styles.walletLabel}>SOLDE DE DÉMONSTRATION</Text>
+        <Text style={styles.walletBalance}>0 FCFA</Text>
+        <Text style={styles.walletNote}>Aucun argent réel n’est stocké dans cette maquette.</Text>
+      </View>
+      <View style={styles.actionGrid}>
+        {["Recevoir", "Envoyer", "Dépôt", "Retrait"].map(a => (
+          <TouchableOpacity key={a} style={styles.walletAction} onPress={() => showNotice("Fonction désactivée : aucun transfert réel n’est possible.")}>
+            <Text style={styles.walletActionIcon}>{a === "Recevoir" ? "↓" : a === "Envoyer" ? "↑" : a === "Dépôt" ? "+" : "−"}</Text>
+            <Text style={styles.walletActionText}>{a}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+      <SectionTitle>Activité récente</SectionTitle>
+      <View style={styles.emptyState}><Text style={styles.muted}>Aucune transaction pour le moment.</Text></View>
+    </>
+  );
+
+  const Account = () => (
+    <>
+      <Text style={styles.pageTitle}>Mon espace</Text>
+      <Text style={styles.pageSub}>Choisis un profil pour explorer la maquette.</Text>
+      <View style={styles.roleBox}>
+        {["Client", "Vendeur", "Entreprise", "Administrateur"].map(r => (
+          <TouchableOpacity key={r} onPress={() => setRole(r)} style={[styles.roleChip, role === r && styles.roleChipActive]}>
+            <Text style={[styles.roleText, role === r && styles.roleTextActive]}>{r}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+      <View style={styles.profileCard}>
+        <View style={styles.profileAvatar}><Text style={styles.profileAvatarText}>S</Text></View>
+        <Text style={styles.profileName}>Bienvenue sur STIZI CHOP</Text>
+        <Text style={styles.muted}>Profil de démonstration : {role}</Text>
+      </View>
+      <SectionTitle>Fonctions de l’espace {role.toLowerCase()}</SectionTitle>
+      {(role === "Administrateur"
+        ? ["Vue générale", "Gestion des comptes", "Gestion des contenus", "Rapports"]
+        : role === "Entreprise" ? ["Profil entreprise", "Publier des produits", "Gérer les commandes", "Statistiques"]
+        : role === "Vendeur" ? ["Ma boutique", "Ajouter un produit", "Mes commandes", "Mes ventes"]
+        : ["Mes favoris", "Mes commandes", "Mes vidéos", "Paramètres"]
+      ).map(item => (
+        <TouchableOpacity key={item} style={styles.menuItem} onPress={() => showNotice("Cette fonction sera développée dans une prochaine étape.")}>
+          <Text style={styles.menuText}>{item}</Text><Text style={styles.chevron}>›</Text>
+        </TouchableOpacity>
+      ))}
+      <Text style={styles.disclaimer}>Cette version est un prototype. La connexion, les données, les vidéos et les paiements réels ne sont pas encore activés.</Text>
+    </>
+  );
+
+  const content = tab === "Accueil" ? <Home /> : tab === "Vidéos" ? <Videos /> : tab === "Boutique" ? <Shop /> : tab === "Wallet" ? <Wallet /> : <Account />;
+
+  return (
+    <SafeAreaView style={styles.safe}>
+      <StatusBar barStyle="light-content" backgroundColor={BLACK} />
+      <Header />
+      {notice ? <View style={styles.notice}><Text style={styles.noticeText}>{notice}</Text></View> : null}
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        {content}
+        <Text style={styles.footer}>STIZI CHOP 1.3 · Burkina Faso</Text>
+      </ScrollView>
+      <View style={styles.nav}>
+        {[
+          ["Accueil", "⌂"], ["Vidéos", "▷"], ["Boutique", "▣"], ["Wallet", "◉"], ["Compte", "●"]
+        ].map(([name, icon]) => (
+          <TouchableOpacity key={name} style={styles.navItem} onPress={() => { setTab(name); setNotice(""); }}>
+            <Text style={[styles.navIcon, tab === name && styles.navActive]}>{icon}</Text>
+            <Text style={[styles.navLabel, tab === name && styles.navActive]}>{name}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: "#F7F7F7" },
+  header: { backgroundColor: BLACK, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 14, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  brand: { color: ORANGE, fontSize: 24, fontWeight: "900", letterSpacing: 1 },
+  brandWhite: { color: "#FFFFFF" },
+  tagline: { color: "#D0D0D0", fontSize: 11, marginTop: 2 },
+  avatar: { width: 38, height: 38, borderRadius: 19, backgroundColor: ORANGE, alignItems: "center", justifyContent: "center" },
+  avatarText: { color: BLACK, fontWeight: "900", fontSize: 18 },
+  content: { padding: 18, paddingBottom: 28 },
+  hero: { backgroundColor: BLACK, borderRadius: 18, padding: 20, marginBottom: 24 },
+  heroEyebrow: { color: ORANGE, fontSize: 11, fontWeight: "800", letterSpacing: 2 },
+  heroTitle: { color: "#FFFFFF", fontSize: 31, fontWeight: "900", marginTop: 5 },
+  heroText: { color: "#E0E0E0", fontSize: 14, lineHeight: 21, marginTop: 8, maxWidth: 270 },
+  primaryButton: { backgroundColor: ORANGE, alignSelf: "flex-start", paddingVertical: 11, paddingHorizontal: 15, borderRadius: 10, marginTop: 17 },
+  primaryButtonText: { color: BLACK, fontWeight: "800" },
+  sectionHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12, marginTop: 5 },
+  sectionTitle: { color: BLACK, fontSize: 18, fontWeight: "800" },
+  action: { color: ORANGE, fontSize: 12, fontWeight: "700" },
+  videoCard: { backgroundColor: "#FFFFFF", borderRadius: 13, padding: 10, flexDirection: "row", alignItems: "center", marginBottom: 10 },
+  videoThumb: { width: 92, height: 68, borderRadius: 9, backgroundColor: "#292929", alignItems: "center", justifyContent: "center", marginRight: 12 },
+  play: { color: ORANGE, fontSize: 23 },
+  videoNumber: { color: "#D8D8D8", fontSize: 9, position: "absolute", bottom: 6, left: 8 },
+  cardInfo: { flex: 1 },
+  cardTitle: { color: BLACK, fontSize: 14, fontWeight: "800" },
+  muted: { color: MUTED, fontSize: 12, marginTop: 4 },
+  productRow: { backgroundColor: "#FFFFFF", borderRadius: 13, padding: 12, flexDirection: "row", alignItems: "center", marginBottom: 9 },
+  productIcon: { width: 48, height: 48, borderRadius: 12, backgroundColor: "#FFF0E2", alignItems: "center", justifyContent: "center", marginRight: 11 },
+  productEmoji: { fontSize: 23 },
+  price: { color: ORANGE, fontSize: 13, fontWeight: "900", marginTop: 5 },
+  pageTitle: { color: BLACK, fontSize: 26, fontWeight: "900", marginTop: 5 },
+  pageSub: { color: MUTED, fontSize: 13, marginTop: 5, marginBottom: 19 },
+  videoLarge: { backgroundColor: "#FFFFFF", borderRadius: 14, padding: 11, marginBottom: 14 },
+  videoThumbLarge: { height: 155, borderRadius: 11, backgroundColor: "#252525", alignItems: "center", justifyContent: "center", marginBottom: 10 },
+  playLarge: { color: ORANGE, fontSize: 42 },
+  search: { backgroundColor: "#FFFFFF", borderRadius: 11, paddingHorizontal: 14, paddingVertical: 12, fontSize: 14, marginBottom: 14, borderWidth: 1, borderColor: "#EEEEEE" },
+  shopCard: { backgroundColor: "#FFFFFF", borderRadius: 14, padding: 12, flexDirection: "row", marginBottom: 12 },
+  shopImage: { width: 92, height: 100, borderRadius: 11, backgroundColor: "#FFF0E2", alignItems: "center", justifyContent: "center", marginRight: 12 },
+  smallButton: { backgroundColor: BLACK, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 8, alignSelf: "flex-start", marginTop: 8 },
+  smallButtonText: { color: "#FFFFFF", fontSize: 11, fontWeight: "800" },
+  walletCard: { backgroundColor: BLACK, borderRadius: 17, padding: 20, marginBottom: 16 },
+  walletLabel: { color: "#D7D7D7", fontSize: 10, fontWeight: "800", letterSpacing: 1 },
+  walletBalance: { color: ORANGE, fontSize: 32, fontWeight: "900", marginTop: 10 },
+  walletNote: { color: "#D0D0D0", fontSize: 11, marginTop: 8 },
+  actionGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", marginBottom: 22 },
+  walletAction: { width: "48%", backgroundColor: "#FFFFFF", borderRadius: 12, padding: 15, marginBottom: 10, alignItems: "center" },
+  walletActionIcon: { color: ORANGE, fontSize: 25, fontWeight: "900" },
+  walletActionText: { color: BLACK, fontWeight: "800", marginTop: 5 },
+  emptyState: { backgroundColor: "#FFFFFF", borderRadius: 12, padding: 20, alignItems: "center" },
+  roleBox: { flexDirection: "row", flexWrap: "wrap", marginBottom: 16 },
+  roleChip: { borderWidth: 1, borderColor: "#DDDDDD", borderRadius: 20, paddingVertical: 8, paddingHorizontal: 12, marginRight: 7, marginBottom: 8, backgroundColor: "#FFFFFF" },
+  roleChipActive: { backgroundColor: ORANGE, borderColor: ORANGE },
+  roleText: { color: BLACK, fontSize: 12, fontWeight: "700" },
+  roleTextActive: { color: BLACK },
+  profileCard: { backgroundColor: "#FFFFFF", borderRadius: 15, padding: 18, alignItems: "center", marginBottom: 22 },
+  profileAvatar: { width: 58, height: 58, borderRadius: 29, backgroundColor: BLACK, alignItems: "center", justifyContent: "center", marginBottom: 10 },
+  profileAvatarText: { color: ORANGE, fontSize: 25, fontWeight: "900" },
+  profileName: { color: BLACK, fontSize: 16, fontWeight: "900" },
+  menuItem: { backgroundColor: "#FFFFFF", borderRadius: 10, padding: 15, marginBottom: 8, flexDirection: "row", justifyContent: "space-between" },
+  menuText: { color: BLACK, fontSize: 14, fontWeight: "700" },
+  chevron: { color: ORANGE, fontSize: 20, fontWeight: "900" },
+  disclaimer: { color: MUTED, fontSize: 11, lineHeight: 17, marginTop: 14 },
+  footer: { color: "#999999", fontSize: 10, textAlign: "center", marginTop: 24, marginBottom: 8 },
+  nav: { flexDirection: "row", backgroundColor: "#FFFFFF", borderTopWidth: 1, borderTopColor: "#EAEAEA", paddingTop: 8, paddingBottom: 7, justifyContent: "space-around" },
+  navItem: { alignItems: "center", minWidth: 55 },
+  navIcon: { color: "#888888", fontSize: 21, fontWeight: "800" },
+  navLabel: { color: "#888888", fontSize: 10, marginTop: 2 },
+  navActive: { color: ORANGE, fontWeight: "900" },
+  notice: { backgroundColor: "#292929", padding: 10, marginHorizontal: 14, marginTop: 8, borderRadius: 9 },
+  noticeText: { color: "#FFFFFF", fontSize: 12, textAlign: "center" },
+});
 ---
 title: Expo Build
 sidebar_title: Introduction
